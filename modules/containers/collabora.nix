@@ -16,6 +16,8 @@
         config =
           { pkgs, ... }:
           {
+            nixpkgs.config.permittedInsecurePackages = [ "libreoffice-25.04.9-4" ];
+
             services.collabora-online = {
               enable = true;
               port = constants.ports.collabora;
