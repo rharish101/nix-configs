@@ -353,20 +353,24 @@
               autoUpdateService = true;
               name = "${globalConfig.networking.hostName}-authelia";
 
-              localConfig.acquisitions = [
-                {
-                  source = "journalctl";
-                  journalctl_filter = [ "_SYSTEMD_UNIT=authelia-main.service" ];
-                  labels.type = "syslog";
-                  use_time_machine = true;
-                }
-              ];
               hub.collections = [
                 "crowdsecurity/linux"
                 "LePresidente/authelia"
               ];
-              settings.general.api.client.credentials_path = lib.mkForce "\${CREDENTIALS_DIRECTORY}/csec-creds";
+
+              settings = {
+                acquisitions = [
+                  {
+                    source = "journalctl";
+                    journalctl_filter = [ "_SYSTEMD_UNIT=authelia-main.service" ];
+                    labels.type = "syslog";
+                    use_time_machine = true;
+                  }
+                ];
+                config.api.client.credentials_path = "\${CREDENTIALS_DIRECTORY}/csec-creds";
+              };
             };
+            systemd.services.crowdsec-setup.serviceConfig.LoadCredential = [ "csec-creds:csec-creds" ];
             systemd.services.crowdsec.serviceConfig.LoadCredential = [ "csec-creds:csec-creds" ];
 
             # Local Redis container over a unix socket for simplicity.

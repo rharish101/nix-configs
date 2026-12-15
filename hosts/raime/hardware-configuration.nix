@@ -23,7 +23,6 @@
     "sd_mod"
   ];
   boot.initrd.kernelModules = [ ];
-  boot.initrd.systemd.enable = true; # Required for TPM2-based full-disk encryption unlock
   boot.extraModulePackages = with config.boot.kernelPackages; [ ryzen-smu ];
   boot.kernelParams = [
     "pcie_aspm.policy=powersave" # Power management for PCIe devices

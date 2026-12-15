@@ -29,10 +29,11 @@
         };
 
         config =
-          { config, ... }:
+          { config, pkgs, ... }:
           {
             services.opencloud = {
               enable = true;
+              package = pkgs.opencloud-production;
               address = "0.0.0.0";
               port = constants.ports.opencloud;
               url = with constants.domain; "https://${subdomains.opencloud}.${domain}";

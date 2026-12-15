@@ -24,8 +24,13 @@
     lib.mkIf config.modules.bazarr.enable {
       modules.containers.bazarr = {
         allowedPorts.Tcp = [ constants.ports.bazarr ];
-        credentials.env.name = "bazarr";
         username = "bazarr";
+
+        credentials = {
+          env.name = "bazarr/env";
+          radarr.name = "bazarr/radarr";
+          sonarr.name = "bazarr/sonarr";
+        };
 
         dirMounts.data = {
           hostPath = config.modules.bazarr.dataDir;
@@ -43,24 +48,31 @@
           {
             services.bazarr = {
               enable = true;
-              listenPort = constants.ports.bazarr;
+              settings = {
+                backup.frequency = "Manually";
+                general = {
+                  base_url = "/subs";
+                  hostname = with constants.domain; "${subdomains.arr}.${domain}";
+                  port = constants.ports.bazarr;
+                  use_radarr = true;
+                  use_sonarr = true;
+                };
+                radarr = {
+                  base_url = "/movies";
+                  ip = constants.bridge.radarr.ip4;
+                  port = constants.ports.radarr;
+                  apikey._secret = "/run/credentials/@system/radarr";
+                };
+                sonarr = {
+                  base_url = "/shows";
+                  ip = constants.bridge.sonarr.ip4;
+                  port = constants.ports.sonarr;
+                  apikey._secret = "/run/credentials/@system/sonarr";
+                };
+              };
             };
             systemd.services.bazarr = {
               environment = {
-                DYNACONF_ANALYTICS__ENABLED = "false";
-                DYNACONF_BACKUP__FREQUENCY = "Manually";
-                DYNACONF_GENERAL__AUTO_UPDATE = "false";
-                DYNACONF_GENERAL__BASE_URL = "/subs";
-                DYNACONF_GENERAL__HOSTNAME = with constants.domain; "${subdomains.arr}.${domain}";
-                DYNACONF_GENERAL__PORT = toString constants.ports.bazarr;
-                DYNACONF_GENERAL__USE_RADARR = "true";
-                DYNACONF_GENERAL__USE_SONARR = "true";
-                DYNACONF_RADARR__BASE_URL = "/movies";
-                DYNACONF_RADARR__IP = constants.bridge.radarr.ip4;
-                DYNACONF_RADARR__PORT = toString constants.ports.radarr;
-                DYNACONF_SONARR__BASE_URL = "/shows";
-                DYNACONF_SONARR__IP = constants.bridge.sonarr.ip4;
-                DYNACONF_SONARR__PORT = toString constants.ports.sonarr;
                 POSTGRES_DATABASE = "bazarr";
                 POSTGRES_ENABLED = "true";
                 POSTGRES_HOST = constants.bridge.postgres.ip4;

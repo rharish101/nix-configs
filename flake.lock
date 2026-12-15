@@ -38,11 +38,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1793749206,
-        "narHash": "sha256-IMH596dLcZ8q5IZxwX08Udy1Px4P8eZfg+tg5zCZedQ=",
+        "lastModified": 1797352836,
+        "narHash": "sha256-2oro77lRqK/hBA2RvNcCmqNvYSkzVio4oix48WORf60=",
         "owner": "rharish101",
         "repo": "dilbert-viewer",
-        "rev": "36e493a98a102b836c3db0d94c9bbc25639ee4ae",
+        "rev": "0e0cd945a575332618eeaa64eadad6fefe39790f",
         "type": "github"
       },
       "original": {
@@ -172,32 +172,16 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1797130576,
-        "narHash": "sha256-VF1GXjoHL7E8uEAtH7E1kifVnG+5x0iG4a144mY6tYk=",
+        "lastModified": 1797243615,
+        "narHash": "sha256-cYyke1a3amlesLdu33moyhg7741pkxk5mSHfta6kYyo=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "5a607ee6fd01420237a0a0158d684219b2244c5f",
+        "rev": "58ac2f0e900fb9d4929b18f4e4c5864aeabeb978",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
-        "ref": "nixos-26.05",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
-    "nixpkgs-unstable": {
-      "locked": {
-        "lastModified": 1796840808,
-        "narHash": "sha256-CiN1yJeCXmymj87irCF6TEvUCqZU7dRwN0C91bQ5t/Y=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "a349d4b3ce421fa2a68b233bf13609665ebf0884",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "ref": "nixos-unstable",
+        "ref": "nixos-26.11",
         "repo": "nixpkgs",
         "type": "github"
       }
@@ -256,7 +240,6 @@
         "lanzaboote": "lanzaboote",
         "nix-minecraft": "nix-minecraft",
         "nixpkgs": "nixpkgs",
-        "nixpkgs-unstable": "nixpkgs-unstable",
         "rharish-homepage": "rharish-homepage",
         "sops-nix": "sops-nix",
         "ucodenix": "ucodenix"

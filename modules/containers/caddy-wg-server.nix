@@ -133,11 +133,11 @@
                 package = pkgs.caddy.withPlugins {
                   plugins = [
                     "github.com/caddy-dns/cloudflare@v0.2.4"
-                    "github.com/mholt/caddy-l4@v0.1.2"
+                    "github.com/mholt/caddy-l4@v0.1.3"
                     "github.com/mholt/caddy-ratelimit@v0.1.1-0.20260612195517-5625512f24f6"
                     "github.com/WeidiDeng/caddy-cloudflare-ip@v0.0.0-20231130002422-f53b62aa13cb"
                   ];
-                  hash = "sha256-VgT1NKCI9uzxYFI9bXEOhbc7LQh/qzo+gwr0tEZ0+7Y=";
+                  hash = "sha256-flyOWcuNu4TbkDVApBH8hDGP26j2gMbFRVLenOX7Pv4=";
                 };
                 environmentFile = "/run/credentials/@system/caddy-env";
                 email = "harish.rajagopals@gmail.com";
@@ -257,26 +257,30 @@
               autoUpdateService = true;
               name = "${hostName}-caddy";
 
-              localConfig.acquisitions = [
-                {
-                  source = "journalctl";
-                  journalctl_filter = [ "_SYSTEMD_UNIT=caddy.service" ];
-                  labels.type = "syslog";
-                  use_time_machine = true;
-                }
-                {
-                  source = "file";
-                  filenames = [ "/var/log/caddy/*.log" ];
-                  labels.type = "caddy";
-                  use_time_machine = true;
-                }
-              ];
               hub.collections = [
                 "crowdsecurity/linux"
                 "crowdsecurity/caddy"
               ];
-              settings.general.api.client.credentials_path = lib.mkForce "\${CREDENTIALS_DIRECTORY}/csec-creds";
+
+              settings = {
+                acquisitions = [
+                  {
+                    source = "journalctl";
+                    journalctl_filter = [ "_SYSTEMD_UNIT=caddy.service" ];
+                    labels.type = "syslog";
+                    use_time_machine = true;
+                  }
+                  {
+                    source = "file";
+                    filenames = [ "/var/log/caddy/*.log" ];
+                    labels.type = "caddy";
+                    use_time_machine = true;
+                  }
+                ];
+                config.api.client.credentials_path = "\${CREDENTIALS_DIRECTORY}/csec-creds";
+              };
             };
+            systemd.services.crowdsec-setup.serviceConfig.LoadCredential = [ "csec-creds:csec-creds" ];
             systemd.services.crowdsec.serviceConfig.LoadCredential = [ "csec-creds:csec-creds" ];
             users.users.crowdsec.extraGroups = [ "caddy" ];
 

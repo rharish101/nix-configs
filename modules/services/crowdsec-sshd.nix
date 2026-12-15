@@ -30,18 +30,23 @@
       enable = true;
       autoUpdateService = true;
       name = "${config.networking.hostName}-sshd";
-
-      localConfig.acquisitions = [
-        {
-          source = "journalctl";
-          journalctl_filter = [ "_SYSTEMD_UNIT=sshd.service" ];
-          labels.type = "syslog";
-          use_time_machine = true;
-        }
-      ];
       hub.collections = [ "crowdsecurity/linux" ];
-      settings.general.api.client.credentials_path = lib.mkForce "\${CREDENTIALS_DIRECTORY}/csec-creds";
+
+      settings = {
+        acquisitions = [
+          {
+            source = "journalctl";
+            journalctl_filter = [ "_SYSTEMD_UNIT=sshd.service" ];
+            labels.type = "syslog";
+            use_time_machine = true;
+          }
+        ];
+        config.api.client.credentials_path = "\${CREDENTIALS_DIRECTORY}/csec-creds";
+      };
     };
+    systemd.services.crowdsec-setup.serviceConfig.LoadCredential = [
+      "csec-creds:${config.sops.templates."crowdsec/sshd-creds".path}"
+    ];
     systemd.services.crowdsec.serviceConfig.LoadCredential = [
       "csec-creds:${config.sops.templates."crowdsec/sshd-creds".path}"
     ];

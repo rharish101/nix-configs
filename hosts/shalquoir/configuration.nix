@@ -6,7 +6,12 @@
 # your system. Help is available in the configuration.nix(5) man page, on
 # https://search.nixos.org/options and in the NixOS manual (`nixos-help`).
 
-{ config, lib, ... }:
+{
+  config,
+  inputs,
+  lib,
+  ...
+}:
 let
   mcPort = 26460;
   sshPort = 8398;
@@ -17,7 +22,9 @@ in
   imports = [
     ./hardware-configuration.nix # Include the results of the hardware scan.
     ../../modules # Include custom modules.
+    ../../modules/crowdsec/module.nix # XXX: Use local version of CrowdSec module.
   ];
+  disabledModules = [ "${inputs.nixpkgs}/nixos/modules/services/security/crowdsec" ];
 
   # Use the GRUB 2 boot loader.
   boot.loader.grub.enable = true;

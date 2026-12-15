@@ -2,12 +2,7 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{
-  config,
-  inputs,
-  lib,
-  ...
-}:
+{ config, lib, ... }:
 {
   options.modules.immich = {
     enable = lib.mkEnableOption "Immich";
@@ -51,9 +46,6 @@
         config =
           { pkgs, ... }:
           {
-            disabledModules = [ "services/web-apps/immich.nix" ];
-            imports = [ "${inputs.nixpkgs-unstable}/nixos/modules/services/web-apps/immich.nix" ];
-
             hardware.graphics = {
               enable = true;
               extraPackages = with pkgs; [
@@ -63,9 +55,21 @@
               ];
             };
 
+            # XXX: https://github.com/NixOS/nixpkgs/issues/599382
+            nixpkgs.overlays = [
+              (final: prev: {
+                pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
+                  (finalPython: prevPython: {
+                    pillow-jxl-plugin = prevPython.pillow-jxl-plugin.overridePythonAttrs {
+                      doCheck = false;
+                    };
+                  })
+                ];
+              })
+            ];
+
             services.immich = {
               enable = true;
-              package = (import inputs.nixpkgs-unstable { system = pkgs.stdenv.hostPlatform.system; }).immich;
               host = "0.0.0.0";
               port = constants.ports.immich;
               secretsFile = "/run/credentials/@system/env";

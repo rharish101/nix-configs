@@ -82,6 +82,9 @@
               servers.proxy = {
                 enable = true;
                 package = pkgs.velocityServers.velocity.override { jre_headless = pkgs.jdk25_headless; };
+                # Geyser dlopens a native library needing libcrypto.so.3; NixOS has no
+                # global loader search path, so point the service at OpenSSL's lib dir.
+                environment.LD_LIBRARY_PATH = "${pkgs.openssl.out}/lib";
                 # Flags from: https://docs.papermc.io/velocity/getting-started/
                 jvmOpts = ''
                   -Xms1G \
@@ -98,7 +101,7 @@
                   "plugins/Geyser.jar" = pkgs.fetchurl {
                     url = "https://download.geysermc.org/v2/projects/geyser/versions/latest/builds/latest/downloads/velocity";
                     name = "Geyser";
-                    hash = "sha256-tfKFZUS8x7bUOqEhE9WwGJ4kyVB1G2N8O1a+8bqPZ9A=";
+                    hash = "sha256-JifzYbrSjaP4zG5sipavwRvpecnOOJhxTsjEi8UmGmQ=";
                   };
                   "plugins/Floodgate.jar" = pkgs.fetchurl {
                     url = "https://download.geysermc.org/v2/projects/floodgate/versions/latest/builds/latest/downloads/velocity";
@@ -200,33 +203,31 @@
               enable = true;
               autoUpdateService = true;
               name = "${config.networking.hostName}-minecraft";
-
-              localConfig =
-                let
-                  mcParser = import ../crowdsec/parsers/minecraft.nix;
-                  mcScenario = import ../crowdsec/scenarios/minecraft.nix;
-                in
-                {
-                  acquisitions = [
-                    {
-                      source = "file";
-                      # Since log lines don't have any dates in them, CrowdSec will lump all events
-                      # in the same day. Thus, to avoid unwanted collisions across different logs
-                      # (each log gzip is for a different run on a different day), just parse the
-                      # latest log.
-                      filenames = [ "/srv/minecraft/*/logs/latest.log" ];
-                      labels.type = "minecraft";
-                      use_time_machine = true;
-                    }
-                  ]; # CrowdSec only parses the latest log to avoid day-based collisions
-                  scenarios = [ mcScenario ];
-                  parsers.s01Parse = [ mcParser ];
-                };
               hub.collections = [ "crowdsecurity/linux" ];
-              settings.general.api.client.credentials_path = lib.mkForce "\${CREDENTIALS_DIRECTORY}/csec-creds";
+
+              settings = {
+                acquisitions = [
+                  {
+                    source = "file";
+                    # Since log lines don't have any dates in them, CrowdSec will lump all events
+                    # in the same day. Thus, to avoid unwanted collisions across different logs
+                    # (each log gzip is for a different run on a different day), just parse the
+                    # latest log.
+                    filenames = [ "/srv/minecraft/*/logs/latest.log" ];
+                    labels.type = "minecraft";
+                    use_time_machine = true;
+                  }
+                ];
+                scenarios = [ (import ../crowdsec/scenarios/minecraft.nix) ];
+                parsers.s01Parse = [ (import ../crowdsec/parsers/minecraft.nix) ];
+                config.api.client.credentials_path = "\${CREDENTIALS_DIRECTORY}/csec-creds";
+              };
             };
-            systemd.services.crowdsec.serviceConfig.LoadCredential = [ "csec-creds:csec-creds" ];
-            users.users.crowdsec.extraGroups = [ "minecraft" ];
+            systemd.services.crowdsec-setup.serviceConfig.LoadCredential = [ "csec-creds:csec-creds" ];
+            systemd.services.crowdsec.serviceConfig = {
+              LoadCredential = [ "csec-creds:csec-creds" ];
+              SupplementaryGroups = [ "minecraft" ];
+            };
 
             system.stateVersion = "25.05";
           };

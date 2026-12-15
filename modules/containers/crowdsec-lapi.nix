@@ -42,34 +42,24 @@
                 autoUpdateService = true;
                 name = "${config.networking.hostName}-lapi";
 
-                # XXX: CrowdSec refuses to start unless some acquisitions are specified.
-                localConfig.acquisitions = [
-                  # Minimal acquisition for journalctl
-                  {
-                    source = "journalctl";
-                    journalctl_filter = [ "_SYSTEMD_UNIT=ssh.service" ];
-                    labels.type = "syslog";
-                  }
-                ];
-
                 settings = {
-                  general = {
+                  config = {
                     db_config = {
-                      type = "postgres";
+                      type = "postgresql";
                       user = "crowdsec";
                       password = "\${DB_PASSWORD}";
                       db_name = "crowdsec";
                       host = constants.bridge.postgres.ip4;
                       port = constants.ports.postgres;
                     };
+                    api.client.credentials_path = "${credentialsDir}/lapi.yaml";
                     api.server = {
                       enable = true;
                       listen_uri = "0.0.0.0:${toString constants.ports.crowdsec}";
+                      online_client.credentials_path = "${credentialsDir}/capi.yaml";
                     };
                   };
-                  capi.credentialsFile = "${credentialsDir}/capi.yaml";
-                  lapi.credentialsFile = "${credentialsDir}/lapi.yaml";
-                  console.tokenFile = "${credentialsDir}/console.yaml";
+                  console.enrollKeyFile = "${credentialsDir}/console.yaml";
                 };
               };
 

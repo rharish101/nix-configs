@@ -2,12 +2,7 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{
-  config,
-  inputs,
-  lib,
-  ...
-}:
+{ config, lib, ... }:
 {
   options.modules.jellyfin = {
     enable = lib.mkEnableOption "Jellyfin";
@@ -68,9 +63,6 @@
           in
           { pkgs, ... }:
           {
-            disabledModules = [ "services/misc/jellyfin.nix" ];
-            imports = [ "${inputs.nixpkgs-unstable}/nixos/modules/services/misc/jellyfin.nix" ];
-
             hardware.graphics = {
               enable = true;
               extraPackages = with pkgs; [
@@ -84,7 +76,6 @@
 
             services.jellyfin = {
               enable = true;
-              package = (import inputs.nixpkgs-unstable { system = pkgs.stdenv.hostPlatform.system; }).jellyfin;
               hardwareAcceleration = {
                 enable = true;
                 device = gpuDevice;
@@ -118,20 +109,24 @@
               autoUpdateService = true;
               name = "${hostName}-jellyfin";
 
-              localConfig.acquisitions = [
-                {
-                  source = "journalctl";
-                  journalctl_filter = [ "_SYSTEMD_UNIT=jellyfin.service" ];
-                  labels.type = "syslog";
-                  use_time_machine = true;
-                }
-              ];
               hub.collections = [
                 "crowdsecurity/linux"
                 "LePresidente/jellyfin"
               ];
-              settings.general.api.client.credentials_path = lib.mkForce "\${CREDENTIALS_DIRECTORY}/csec-creds";
+
+              settings = {
+                acquisitions = [
+                  {
+                    source = "journalctl";
+                    journalctl_filter = [ "_SYSTEMD_UNIT=jellyfin.service" ];
+                    labels.type = "syslog";
+                    use_time_machine = true;
+                  }
+                ];
+                config.api.client.credentials_path = "\${CREDENTIALS_DIRECTORY}/csec-creds";
+              };
             };
+            systemd.services.crowdsec-setup.serviceConfig.LoadCredential = [ "csec-creds:csec-creds" ];
             systemd.services.crowdsec.serviceConfig.LoadCredential = [ "csec-creds:csec-creds" ];
 
             system.stateVersion = "25.05";

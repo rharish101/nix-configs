@@ -104,8 +104,8 @@
             services.caddy = {
               enable = true;
               package = pkgs.caddy.withPlugins {
-                plugins = [ "github.com/mholt/caddy-l4@v0.1.2" ];
-                hash = "sha256-FwGmHobFqBkEI7LN/YaPsL0t+dJn8uZMhCp9asDEsYw=";
+                plugins = [ "github.com/mholt/caddy-l4@v0.1.3" ];
+                hash = "sha256-twZqaTXvLUkywYEut5nYvFM3zoXa8AotXltz+gUZV30=";
               };
               globalConfig =
                 # Caddyfile snippets don't work in the layer4 global config.

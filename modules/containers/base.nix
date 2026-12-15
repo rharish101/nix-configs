@@ -4,6 +4,7 @@
 
 {
   config,
+  inputs,
   lib,
   pkgs,
   ...
@@ -227,6 +228,10 @@ in
                 in
                 { config, ... }:
                 {
+                  # XXX: Use local version of CrowdSec module.
+                  imports = [ ../crowdsec/module.nix ];
+                  disabledModules = [ "${inputs.nixpkgs}/nixos/modules/services/security/crowdsec" ];
+
                   networking =
                     let
                       defaultGateway = constants.bridge.${constants.gateways.${name} or ""} or null;

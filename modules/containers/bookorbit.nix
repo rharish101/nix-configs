@@ -2,12 +2,7 @@
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
-{
-  config,
-  inputs,
-  lib,
-  ...
-}:
+{ config, lib, ... }:
 {
   options.modules.bookorbit = {
     enable = lib.mkEnableOption "BookOrbit";
@@ -52,13 +47,10 @@
         };
 
         config =
-          { pkgs, ... }:
+          { ... }:
           {
-            imports = [ "${inputs.nixpkgs-unstable}/nixos/modules/services/web-apps/bookorbit.nix" ];
-
             services.bookorbit = {
               enable = true;
-              package = (import inputs.nixpkgs-unstable { system = pkgs.stdenv.hostPlatform.system; }).bookorbit;
               createDatabaseLocally = false;
               environment = {
                 PORT = constants.ports.bookorbit;
