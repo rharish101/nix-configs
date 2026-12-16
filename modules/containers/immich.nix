@@ -103,6 +103,7 @@
                   autoRegister = false;
                 };
                 backup.database.enabled = false;
+                integrityChecks.checksumFiles.enabled = false; # Btrfs doesn't need integrity checks.
               };
             };
 
