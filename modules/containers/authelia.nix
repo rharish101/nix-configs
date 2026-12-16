@@ -56,11 +56,17 @@
           let
             globalConfig = config;
           in
-          { config, pkgs, ... }:
+          { config, ... }:
           {
             services.authelia.instances.main = with globalConfig.modules.authelia; {
               enable = true;
-              secrets.manual = true;
+              secrets = builtins.mapAttrs (_: fileName: "/run/credentials/@system/${fileName}") {
+                jwtSecretFile = "jwt";
+                oidcHmacSecretFile = "oidc-hmac";
+                oidcIssuerPrivateKeyFile = "oidc-jwks";
+                sessionSecretFile = "sess";
+                storageEncryptionKeyFile = "storage-enc";
+              };
               settings = with constants.domain; {
                 default_2fa_method = "totp";
                 theme = "auto";
@@ -313,22 +319,9 @@
                   ];
                 };
               };
-              settingsFiles = [
-                # Use separate YAML file to preserve newlines in the private key.
-                (pkgs.writeText "oidc-jwks.yaml" ''
-                  identity_providers:
-                    oidc:
-                      jwks:
-                        - key: {{ expandenv "$CREDENTIALS_DIRECTORY/oidc-jwks" | secret | mindent 10 "|" | msquote }}
-                '')
-              ];
               environmentVariables = {
                 AUTHELIA_AUTHENTICATION_BACKEND_LDAP_PASSWORD_FILE = "%d/ldap-pass";
-                AUTHELIA_IDENTITY_PROVIDERS_OIDC_HMAC_SECRET_FILE = "%d/oidc-hmac";
-                AUTHELIA_IDENTITY_VALIDATION_RESET_PASSWORD_JWT_SECRET_FILE = "%d/jwt";
                 AUTHELIA_NOTIFIER_SMTP_PASSWORD_FILE = "%d/smtp";
-                AUTHELIA_SESSION_SECRET_FILE = "%d/sess";
-                AUTHELIA_STORAGE_ENCRYPTION_KEY_FILE = "%d/storage-enc";
                 AUTHELIA_STORAGE_POSTGRES_PASSWORD_FILE = "%d/pg-pass";
                 X_AUTHELIA_CONFIG_FILTERS = "template";
               };
@@ -337,14 +330,9 @@
               # To allow access to Redis's unix socket.
               SupplementaryGroups = config.services.redis.servers.authelia.group;
               LoadCredential = [
-                "jwt:jwt"
                 "ldap-pass:ldap-pass"
-                "oidc-hmac:oidc-hmac"
-                "oidc-jwks:oidc-jwks"
                 "pg-pass:pg-pass"
-                "sess:sess"
                 "smtp:smtp"
-                "storage-enc:storage-enc"
               ];
             };
 
