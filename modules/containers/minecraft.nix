@@ -56,7 +56,6 @@
             sopsType = "template";
           };
           velocity-secret.name = "minecraft/velocity";
-          floodgate-secret.name = "minecraft/floodgate";
           env = {
             name = "minecraft/env";
             sopsType = "template";
@@ -82,9 +81,6 @@
               servers.proxy = {
                 enable = true;
                 package = pkgs.velocityServers.velocity.override { jre_headless = pkgs.jdk25_headless; };
-                # Geyser dlopens a native library needing libcrypto.so.3; NixOS has no
-                # global loader search path, so point the service at OpenSSL's lib dir.
-                environment.LD_LIBRARY_PATH = "${pkgs.openssl.out}/lib";
                 # Flags from: https://docs.papermc.io/velocity/getting-started/
                 jvmOpts = ''
                   -Xms1G \
@@ -94,21 +90,8 @@
                   -XX:+UnlockExperimentalVMOptions \
                   -XX:+ParallelRefProcEnabled \
                   -XX:+AlwaysPreTouch \
-                  -XX:MaxInlineLevel=15 \
-                  -DgeyserUdpPort=server
+                  -XX:MaxInlineLevel=15
                 '';
-                symlinks = {
-                  "plugins/Geyser.jar" = pkgs.fetchurl {
-                    url = "https://download.geysermc.org/v2/projects/geyser/versions/latest/builds/latest/downloads/velocity";
-                    name = "Geyser";
-                    hash = "sha256-JifzYbrSjaP4zG5sipavwRvpecnOOJhxTsjEi8UmGmQ=";
-                  };
-                  "plugins/Floodgate.jar" = pkgs.fetchurl {
-                    url = "https://download.geysermc.org/v2/projects/floodgate/versions/latest/builds/latest/downloads/velocity";
-                    name = "Floodgate";
-                    hash = "sha256-ZJg1Ai3jf/CSVfxibUv+e8KjuSbQew368fUeEr83AB0=";
-                  };
-                };
                 files."velocity.toml".value = {
                   config-version = "2.7";
                   bind = "0.0.0.0:${toString constants.ports.minecraft}";
@@ -120,16 +103,6 @@
                   };
                   forced-hosts = { }; # Unset the existing example hosts.
                   advanced.haproxy-protocol = true;
-                };
-                files."plugins/Geyser-Velocity/config.yml".value = {
-                  java.auth-type = "floodgate";
-                  advanced = {
-                    java.use-haproxy-protocol = true;
-                    bedrock.use-haproxy-protocol = true;
-                  };
-                };
-                files."plugins/floodgate/config.yml".value = {
-                  send-floodgate-data = true;
                 };
               };
 
@@ -172,32 +145,15 @@
                   server-port = serverPorts.original;
                   online-mode = false; # Velocity does this for us.
                 };
-                symlinks = {
-                  "plugins/Floodgate.jar" = pkgs.fetchurl {
-                    url = "https://download.geysermc.org/v2/projects/floodgate/versions/latest/builds/latest/downloads/spigot";
-                    name = "Floodgate";
-                    hash = "sha256-IVcK/5zhfWmDko6FUnd3YOHt5QUAJrBMaGsK4RLm/X4=";
-                  };
-                };
                 files."config/paper-global.yml".value.proxies.velocity = {
                   enabled = true;
                   secret = "@VELOCITY_SECRET@";
                 };
               };
             };
-            systemd.services = {
-              minecraft-server-proxy = {
-                preStart = "ln -sfn $CREDENTIALS_DIRECTORY/floodgate-secret /srv/minecraft/proxy/plugins/floodgate/key.pem";
-                serviceConfig.LoadCredential = [
-                  "velocity-secret:velocity-secret"
-                  "floodgate-secret:floodgate-secret"
-                ];
-              };
-              minecraft-server-original = {
-                serviceConfig.LoadCredential = [ "floodgate-secret:floodgate-secret" ];
-                preStart = "ln -sfn $CREDENTIALS_DIRECTORY/floodgate-secret /srv/minecraft/original/plugins/floodgate/key.pem";
-              };
-            };
+            systemd.services.minecraft-server-proxy.serviceConfig.LoadCredential = [
+              "velocity-secret:velocity-secret"
+            ];
 
             services.crowdsec = lib.mkIf config.modules.crowdsec-lapi.enable {
               enable = true;
