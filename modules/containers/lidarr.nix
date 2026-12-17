@@ -26,10 +26,21 @@
       constants = import ../constants.nix lib;
     in
     lib.mkIf config.modules.lidarr.enable {
+      sops.secrets."lidarr/postgres" = { };
+      sops.secrets."lidarr/api-key" = { };
+      sops.templates."lidarr/env".content = ''
+        LIDARR__POSTGRES__PASSWORD=${config.sops.placeholder."lidarr/postgres"}
+        LIDARR__AUTH__APIKEY=${config.sops.placeholder."lidarr/api-key"}
+      '';
+
       modules.containers.lidarr = {
         allowedPorts.Tcp = [ constants.ports.lidarr ];
-        credentials.env.name = "lidarr";
         username = "lidarr";
+
+        credentials.env = {
+          name = "lidarr/env";
+          sopsType = "template";
+        };
 
         dirMounts.data = {
           hostPath = config.modules.lidarr.dataDir;
@@ -43,7 +54,6 @@
               hostPath = downloadDir;
               mountPoint = "/var/lib/qBittorrent/qBittorrent/downloads";
             };
-
           }
           // builtins.mapAttrs (name: dir: {
             hostPath = dir;

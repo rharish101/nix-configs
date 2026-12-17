@@ -28,8 +28,8 @@
 
         credentials = {
           env.name = "bazarr/env";
-          radarr.name = "bazarr/radarr";
-          sonarr.name = "bazarr/sonarr";
+          radarr.name = "radarr/api-key";
+          sonarr.name = "sonarr/api-key";
         };
 
         dirMounts.data = {

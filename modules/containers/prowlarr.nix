@@ -17,10 +17,21 @@
       constants = import ../constants.nix lib;
     in
     lib.mkIf config.modules.prowlarr.enable {
+      sops.secrets."prowlarr/postgres" = { };
+      sops.secrets."prowlarr/api-key" = { };
+      sops.templates."prowlarr/env".content = ''
+        PROWLARR__POSTGRES__PASSWORD=${config.sops.placeholder."prowlarr/postgres"}
+        PROWLARR__AUTH__APIKEY=${config.sops.placeholder."prowlarr/api-key"}
+      '';
+
       modules.containers.prowlarr = {
         allowedPorts.Tcp = [ constants.ports.prowlarr ];
-        credentials.env.name = "prowlarr";
         username = "prowlarr";
+
+        credentials.env = {
+          name = "prowlarr/env";
+          sopsType = "template";
+        };
 
         dirMounts.data = {
           hostPath = config.modules.prowlarr.dataDir;

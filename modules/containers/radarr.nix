@@ -26,10 +26,21 @@
       constants = import ../constants.nix lib;
     in
     lib.mkIf config.modules.radarr.enable {
+      sops.secrets."radarr/postgres" = { };
+      sops.secrets."radarr/api-key" = { };
+      sops.templates."radarr/env".content = ''
+        RADARR__POSTGRES__PASSWORD=${config.sops.placeholder."radarr/postgres"}
+        RADARR__AUTH__APIKEY=${config.sops.placeholder."radarr/api-key"}
+      '';
+
       modules.containers.radarr = {
         allowedPorts.Tcp = [ constants.ports.radarr ];
-        credentials.env.name = "radarr";
         username = "radarr";
+
+        credentials.env = {
+          name = "radarr/env";
+          sopsType = "template";
+        };
 
         dirMounts.data = {
           hostPath = config.modules.radarr.dataDir;

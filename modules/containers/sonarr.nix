@@ -26,10 +26,21 @@
       constants = import ../constants.nix lib;
     in
     lib.mkIf config.modules.sonarr.enable {
+      sops.secrets."sonarr/postgres" = { };
+      sops.secrets."sonarr/api-key" = { };
+      sops.templates."sonarr/env".content = ''
+        SONARR__POSTGRES__PASSWORD=${config.sops.placeholder."sonarr/postgres"}
+        SONARR__AUTH__APIKEY=${config.sops.placeholder."sonarr/api-key"}
+      '';
+
       modules.containers.sonarr = {
         allowedPorts.Tcp = [ constants.ports.sonarr ];
-        credentials.env.name = "sonarr";
         username = "sonarr";
+
+        credentials.env = {
+          name = "sonarr/env";
+          sopsType = "template";
+        };
 
         dirMounts.data = {
           hostPath = config.modules.sonarr.dataDir;
