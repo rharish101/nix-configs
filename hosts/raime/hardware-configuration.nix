@@ -215,5 +215,8 @@
       user = "nut-admin";
     };
   };
-  sops.secrets."nut" = { };
+  sops.secrets."nut".restartUnits = [
+    "upsd.service"
+    "upsmon.service"
+  ];
 }
