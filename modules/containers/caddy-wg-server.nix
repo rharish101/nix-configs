@@ -44,7 +44,7 @@
         credentials = {
           priv-key.name = "wireguard/server";
           psk.name = "wireguard/psk";
-          caddy-env.name = "cloudflare";
+          caddy-env.name = "caddy/wg-server/env";
           csec-creds = {
             name = "caddy/wg-server/csec-creds";
             sopsType = "template";
@@ -158,10 +158,7 @@
                   in
                   ''
                     # Configure DNS provider for getting TLS certs from LetsEncrypt through ACME.
-                    dns cloudflare {
-                      zone_token {env.ZONE_TOKEN}
-                      api_token {env.DNS_TOKEN}
-                    }
+                    dns cloudflare {env.CF_API_TOKEN}
                     # Enable ECH for the main domain (as it's the only one I control directly with the
                     # DNS provider)
                     ech ${constants.domain.domain}

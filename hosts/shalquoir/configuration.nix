@@ -95,7 +95,7 @@ in
     enable = true;
     wireguard = {
       port = wgPort;
-      client.publicKey = "+lFv4mihO8w3eho26ebsrwU+NA5DlqgJPHTvYxINnS4=";
+      client.publicKey = "Ksx97iWVrLeKWOhiUJ3yfZK56+lnrUjp+dKz2IJ9Mgs=";
     };
     caddy.minecraftPort = mcPort;
     crowdsec.enable = true;

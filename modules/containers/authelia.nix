@@ -140,7 +140,7 @@
                     {
                       client_id = "JuhCQHaHI65vm~.Oyw7F~X9nFiJpC1UsyxMzthVhDHwzjfcJhofhxV43Ezcs31Er";
                       client_name = "Immich";
-                      client_secret = "$pbkdf2-sha512$310000$nKsIAFb7St17WH4uKLPH3A$O2/SqbuoeuDehSRkboSpfOS4DNXUn5ZDSWo.4DU3kKgUu3Qr0VkvZYgWsAWvYv2ywl/eJxyBOwwl3h68wm3/Kg";
+                      client_secret = "$argon2id$v=19$m=65536,t=3,p=4$maOgKyDDdyv1utJCv/H8Mw$vwTXViyFJV9kZ39S+itE0oDUwd52o2rJyR2LJZxeBBY";
                       redirect_uris = [
                         "https://${subdomains.immich}.${domain}/auth/login"
                         "https://${subdomains.immich}.${domain}/user-settings"
@@ -157,7 +157,7 @@
                     {
                       client_id = "7Fmtx-TlskeuagWedosmtKublan0JgxbMRe5V.SZyWR-GeNcOc1ngXoXpZ8U5SeI";
                       client_name = "Jellyfin";
-                      client_secret = "$pbkdf2-sha512$310000$K4ozS7erBqjatwrxo5Do4Q$fDvzpM4xiAluUfBU6iSZ2wrk/xiT2brt1ko2UgLdSKo88OYbi2QcXALLi7UqoQ2qGo3.E1ChUVG330jLJdWk.Q";
+                      client_secret = "$argon2id$v=19$m=65536,t=3,p=4$0Qjq9Wg3m2enuKIg0YbCEA$rFIkEwXmvTILLXJf7tLVdp39uc3s5oybXyAiMYIzwy4";
                       redirect_uris = [
                         "https://${subdomains.jellyfin}.${domain}/sso/OID/redirect/authelia"
                         "org.jellyfin.mobile://login-callback"
@@ -173,7 +173,7 @@
                     {
                       client_id = "ze1RwDxg_zLBH40.D9eP3RPbXl.fa~c2Q99q8vbwIQVZqFcn37GtzP3Wbk-HhsBO";
                       client_name = "Tandoor Recipes";
-                      client_secret = "$pbkdf2-sha512$310000$qbwXRo.OH3g8/C5/QSYX5A$9sUVtyen0XwJi4Ky88g6NWK/C6HcHPig6sIhGzr7llkeQrNh0bpklafz3jOJx7A9d632NSPVIaNDWBWAaONeMQ";
+                      client_secret = "$argon2id$v=19$m=65536,t=3,p=4$m7wMtw41ltC8m6aEZvEZJA$YRiKEv77U+zqSxXh5e1QZ724g/6spkY/amd8ZHuKlgA";
                       redirect_uris = [
                         "https://${subdomains.tandoor}.${domain}/accounts/oidc/authelia/login/callback/"
                       ];
@@ -270,7 +270,7 @@
                     {
                       client_id = "j-rWSHQpg-BvMn8f2y3NB367j2POzf9BBtwZCUVLgRKRmNHHqagmgVba11L2hyAPQwpcomzG";
                       client_name = "Vaultwarden";
-                      client_secret = "$pbkdf2-sha512$310000$u0v8.klWtYVhOUEodryxHQ$DoRjnQcwLVN3jJkVrI6dClfaurYBQLIrCcf0vPguY7.fJJ7oyXffnnG.dvNTnjQIx5nx7brqZ4VnnDoTmNH9dg";
+                      client_secret = "$argon2id$v=19$m=65536,t=3,p=4$Xi4vKG5lkrTmedP/3X7y4Q$qMO79l2oZA2NDox3oeA4KIsCPTAonLbOVTsg8dANie0";
                       redirect_uris = [ "https://${subdomains.vaultwarden}.${domain}/identity/connect/oidc-signin" ];
                       scopes = [
                         "openid"
@@ -289,7 +289,7 @@
                     {
                       client_id = "VPSq_HeaAKSxNyC87AojNrNP11G4z-4uC-P_Tf4iTYL.cHfQSQ6-LRwg4mTAWodyZeRzwAaJ";
                       client_name = "qui";
-                      client_secret = "$pbkdf2-sha512$310000$STqrh354lAxrlUqdOwZBgQ$jYBw7PyIt8s9aTN49CSZHYvbaiNshRcz57uyLDiS9mRBGiALvSn65MVgFaeNV1D5eiXOnKTq1afFPoqhP3aPdA";
+                      client_secret = "$argon2id$v=19$m=65536,t=3,p=4$cgFEkkk3z6obT5ZrbRw9Jg$RsMZHq0iH04UfZqSl0AgKcKtBAHPOfvNi8o5TdwWxKw";
                       redirect_uris = [ "https://${subdomains.qui}.${domain}/api/auth/oidc/callback" ];
                       scopes = [
                         "openid"
@@ -303,7 +303,7 @@
                     {
                       client_id = "AVPqAoRkZefEH0~Z_-5lR~Tbrcn7MymBdh0JK1H81K5XIToM28y3t8qCopT0p4tA2lUImqfK";
                       client_name = "BookOrbit";
-                      client_secret = "$pbkdf2-sha512$310000$UILI.QkaJqCvXFcUS1Tt8A$P8oXbFJB4TnFrQ3.Ii8OImGqykXnzV7Ilx/9ry214Mn79F7ZhoMoGhTIkdaaYKtj2CKevPWl3JrMgihrRmNBiA";
+                      client_secret = "$argon2id$v=19$m=65536,t=3,p=4$ai2JVCMXxYM2pI9dwqhk/Q$BlvoDD00jH1CNomIiQZ0kE4UV0ZP1377O+To5Q8SKkA";
                       redirect_uris = [
                         "https://${subdomains.bookorbit}.${domain}/oauth2-callback"
                         "bookorbit://oauth2-callback"

@@ -51,7 +51,7 @@ in
   # Set up a wireguard tunnel to Shalquoir.
   modules.caddy-wg-client.enable = true;
   modules.caddy-wg-client.wireguard.server = {
-    publicKey = "XbJDoKyhl3dHS002Oa/Fm3rkWZ+NP/LipiYAoMILahU=";
+    publicKey = "/6KGViNQsdcbfzlQOZQM2I63dJKefS/RFRW81F4A3A0=";
     address = shalquoirIp;
     port = 34104;
   };

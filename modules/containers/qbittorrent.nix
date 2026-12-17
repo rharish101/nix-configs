@@ -42,7 +42,8 @@
               webuiPort = constants.ports.qbittorrent;
               serverConfig.Preferences.WebUI = {
                 Username = "qui";
-                Password_PBKDF2 = "@ByteArray(AEgFonsUIBrIzzKFE+yFnQ==:SEE/1cXWx20ucaQy3ngOMLj044mPvWG8KZAzuradfhW4YNE8/SHeC55FUOMRpG6zJlPW0M71CUgBR3sn9RRf9A==)";
+                # See https://codeberg.org/feathecutie/qbittorrent_password to generate this.
+                Password_PBKDF2 = "@ByteArray(Nkvd5UY/aLnEiRKAnpPRAw==:N8UO4aTwZ9IGj1lA0+PO4c1FMNXt92X47v64gfxtYdAEIf68sEan+V1aM0h0jcKCF1vpe/f0N/bsA4S2xKzWmg==)";
               };
             };
 
