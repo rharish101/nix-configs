@@ -328,6 +328,8 @@ in
                   # 2. The log processor crashes because it wants us to reload the config (after a
                   #    hub update).
                   systemd.services.crowdsec.serviceConfig.RestartSec = lib.mkForce 5;
+
+                  services.crowdsec.settings.config.api.server.enable = mkDefault false;
                 };
             }
           )
