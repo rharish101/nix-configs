@@ -22,12 +22,20 @@
       constants = import ../constants.nix lib;
     in
     lib.mkIf config.modules.bazarr.enable {
+      sops.secrets."bazarr/postgres" = { };
+      sops.templates."bazarr/env".content = ''
+        POSTGRES_PASSWORD=${config.sops.placeholder."bazarr/postgres"}
+      '';
+
       modules.containers.bazarr = {
         allowedPorts.Tcp = [ constants.ports.bazarr ];
         username = "bazarr";
 
         credentials = {
-          env.name = "bazarr/env";
+          env = {
+            name = "bazarr/env";
+            sopsType = "template";
+          };
           radarr.name = "radarr/api-key";
           sonarr.name = "sonarr/api-key";
         };

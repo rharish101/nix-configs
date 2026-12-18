@@ -17,6 +17,11 @@
       gpuDevice = "/dev/dri/renderD128";
     in
     lib.mkIf config.modules.immich.enable {
+      sops.secrets."immich/postgres" = { };
+      sops.templates."immich/env".content = ''
+        DB_PASSWORD=${config.sops.placeholder."immich/postgres"}
+      '';
+
       modules.containers.immich = {
         allowedPorts.Tcp = [ constants.ports.immich ];
         username = "immich";
@@ -39,7 +44,10 @@
         };
 
         credentials = {
-          env.name = "immich/env";
+          env = {
+            name = "immich/env";
+            sopsType = "template";
+          };
           oidc.name = "immich/oidc";
         };
 

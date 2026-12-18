@@ -16,10 +16,19 @@
       constants = import ../constants.nix lib;
     in
     lib.mkIf config.modules.crowdsec-lapi.enable {
+      sops.secrets."crowdsec/postgres" = { };
+      sops.templates."crowdsec/lapi-env".content = ''
+        DB_PASSWORD=${config.sops.placeholder."crowdsec/postgres"}
+      '';
+
       modules.containers.crowdsec-lapi = {
         allowedPorts.Tcp = [ constants.ports.crowdsec ];
-        credentials.env.name = "crowdsec/lapi-env";
         username = "crowdsec";
+
+        credentials.env = {
+          name = "crowdsec/lapi-env";
+          sopsType = "template";
+        };
 
         dirMounts.dataDir = {
           hostPath = config.modules.crowdsec-lapi.dataDir;

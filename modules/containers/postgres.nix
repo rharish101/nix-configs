@@ -18,12 +18,44 @@
   };
   config =
     let
+      inherit (lib) mkIf optionalString;
       constants = import ../constants.nix lib;
     in
-    lib.mkIf config.modules.postgres.enable {
+    mkIf config.modules.postgres.enable {
+      # PostgreSQL script to set user passwords to those in SOPS
+      sops.templates."postgres/pwd-setup".content =
+        let
+          pwdStatement =
+            user: secret:
+            optionalString (secret != "")
+              ''ALTER ROLE "${user}" PASSWORD '${config.sops.placeholder.${secret}}';'';
+          secrets = {
+            authelia = optionalString config.modules.authelia.enable "authelia/postgres";
+            bazarr = optionalString config.modules.bazarr.enable "bazarr/postgres";
+            bookorbit = optionalString config.modules.bookorbit.enable "bookorbit/postgres";
+            crowdsec = optionalString config.modules.crowdsec-lapi.enable "crowdsec/postgres";
+            dilbert = optionalString config.modules.dilbert.enable "dilbert/postgres";
+            immich = optionalString config.modules.immich.enable "immich/postgres";
+            lidarr = optionalString config.modules.lidarr.enable "lidarr/postgres";
+            lldap = optionalString config.modules.lldap.enable "lldap/db";
+            prowlarr = optionalString config.modules.prowlarr.enable "prowlarr/postgres";
+            qui = optionalString config.modules.qui.enable "qui/postgres";
+            radarr = optionalString config.modules.radarr.enable "radarr/postgres";
+            sonarr = optionalString config.modules.sonarr.enable "sonarr/postgres";
+            tandoor = optionalString config.modules.tandoor.enable "tandoor/postgres";
+            vaultwarden = optionalString config.modules.vaultwarden.enable "vaultwarden/postgres";
+          };
+        in
+        lib.concatMapAttrsStringSep "\n" pwdStatement secrets;
+
       modules.containers.postgres = {
         allowedPorts.Tcp = [ constants.ports.postgres ];
         username = "postgres";
+
+        credentials.pwd-setup = {
+          name = "postgres/pwd-setup";
+          sopsType = "template";
+        };
 
         dirMounts = with config.modules.postgres; {
           backupDir = {
@@ -45,6 +77,7 @@
               enable = true;
               enableTCPIP = true;
               settings.port = constants.ports.postgres;
+
               # Have to manually allow these hosts to connect.
               authentication = with constants.bridge; ''
                 host sameuser authelia    ${authelia.ip4}/32      scram-sha-256
@@ -62,78 +95,79 @@
                 host sameuser tandoor     ${tandoor.ip4}/32       scram-sha-256
                 host sameuser vaultwarden ${vaultwarden.ip4}/32   scram-sha-256
               '';
+
               ensureUsers = [
-                (lib.mkIf config.modules.authelia.enable {
+                (mkIf config.modules.authelia.enable {
                   name = "authelia";
                   ensureDBOwnership = true;
                 })
-                (lib.mkIf config.modules.bazarr.enable {
+                (mkIf config.modules.bazarr.enable {
                   name = "bazarr";
                   ensureDBOwnership = true;
                 })
-                (lib.mkIf config.modules.bookorbit.enable {
+                (mkIf config.modules.bookorbit.enable {
                   name = "bookorbit";
                   ensureDBOwnership = true;
                 })
-                (lib.mkIf config.modules.crowdsec-lapi.enable {
+                (mkIf config.modules.crowdsec-lapi.enable {
                   name = "crowdsec";
                   ensureDBOwnership = true;
                 })
-                (lib.mkIf config.modules.dilbert.enable { name = "dilbert"; }) # read-only
-                (lib.mkIf config.modules.immich.enable {
+                (mkIf config.modules.dilbert.enable { name = "dilbert"; }) # read-only
+                (mkIf config.modules.immich.enable {
                   name = "immich";
                   ensureDBOwnership = true;
                 })
-                (lib.mkIf config.modules.lidarr.enable {
+                (mkIf config.modules.lidarr.enable {
                   name = "lidarr";
                   ensureDBOwnership = true;
                 })
-                (lib.mkIf config.modules.lldap.enable {
+                (mkIf config.modules.lldap.enable {
                   name = "lldap";
                   ensureDBOwnership = true;
                 })
-                (lib.mkIf config.modules.prowlarr.enable {
+                (mkIf config.modules.prowlarr.enable {
                   name = "prowlarr";
                   ensureDBOwnership = true;
                 })
-                (lib.mkIf config.modules.qui.enable {
+                (mkIf config.modules.qui.enable {
                   name = "qui";
                   ensureDBOwnership = true;
                 })
-                (lib.mkIf config.modules.radarr.enable {
+                (mkIf config.modules.radarr.enable {
                   name = "radarr";
                   ensureDBOwnership = true;
                 })
-                (lib.mkIf config.modules.sonarr.enable {
+                (mkIf config.modules.sonarr.enable {
                   name = "sonarr";
                   ensureDBOwnership = true;
                 })
-                (lib.mkIf config.modules.tandoor.enable {
+                (mkIf config.modules.tandoor.enable {
                   name = "tandoor";
                   ensureDBOwnership = true;
                 })
-                (lib.mkIf config.modules.vaultwarden.enable {
+                (mkIf config.modules.vaultwarden.enable {
                   name = "vaultwarden";
                   ensureDBOwnership = true;
                 })
               ];
+
               ensureDatabases = [
-                (lib.mkIf config.modules.authelia.enable "authelia")
-                (lib.mkIf config.modules.bazarr.enable "bazarr")
-                (lib.mkIf config.modules.bookorbit.enable "bookorbit")
-                (lib.mkIf config.modules.crowdsec-lapi.enable "crowdsec")
-                (lib.mkIf config.modules.dilbert.enable "dilbert")
-                (lib.mkIf config.modules.immich.enable "immich")
-                (lib.mkIf config.modules.lidarr.enable "lidarr")
-                (lib.mkIf config.modules.lldap.enable "lldap")
-                (lib.mkIf config.modules.prowlarr.enable "prowlarr")
-                (lib.mkIf config.modules.qui.enable "qui")
-                (lib.mkIf config.modules.radarr.enable "radarr")
-                (lib.mkIf config.modules.sonarr.enable "sonarr")
-                (lib.mkIf config.modules.tandoor.enable "tandoor")
-                (lib.mkIf config.modules.vaultwarden.enable "vaultwarden")
+                (mkIf config.modules.authelia.enable "authelia")
+                (mkIf config.modules.bazarr.enable "bazarr")
+                (mkIf config.modules.bookorbit.enable "bookorbit")
+                (mkIf config.modules.crowdsec-lapi.enable "crowdsec")
+                (mkIf config.modules.dilbert.enable "dilbert")
+                (mkIf config.modules.immich.enable "immich")
+                (mkIf config.modules.lidarr.enable "lidarr")
+                (mkIf config.modules.lldap.enable "lldap")
+                (mkIf config.modules.prowlarr.enable "prowlarr")
+                (mkIf config.modules.qui.enable "qui")
+                (mkIf config.modules.radarr.enable "radarr")
+                (mkIf config.modules.sonarr.enable "sonarr")
+                (mkIf config.modules.tandoor.enable "tandoor")
+                (mkIf config.modules.vaultwarden.enable "vaultwarden")
               ];
-              # NOTE: Passwords have to be manually enrolled.
 
               # Install VectorChord, which is necessary for Immich.
               extensions =
@@ -142,6 +176,13 @@
                   pgvector
                 ];
               settings.shared_preload_libraries = [ "vchord" ];
+            };
+            systemd.services.postgresql-setup = {
+              # Append to existing setup script to set up passwords.
+              script = ''
+                psql -tAf "$CREDENTIALS_DIRECTORY/pwd-setup" -d postgres
+              '';
+              serviceConfig.LoadCredential = [ "pwd-setup:pwd-setup" ];
             };
 
             services.postgresqlBackup = {
