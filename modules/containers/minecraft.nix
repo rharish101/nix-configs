@@ -160,6 +160,7 @@
               autoUpdateService = true;
               name = "${config.networking.hostName}-minecraft";
               hub.collections = [ "crowdsecurity/linux" ];
+              extraGroups = [ "minecraft" ];
 
               settings = {
                 acquisitions = [
@@ -180,10 +181,7 @@
               };
             };
             systemd.services.crowdsec-setup.serviceConfig.LoadCredential = [ "csec-creds:csec-creds" ];
-            systemd.services.crowdsec.serviceConfig = {
-              LoadCredential = [ "csec-creds:csec-creds" ];
-              SupplementaryGroups = [ "minecraft" ];
-            };
+            systemd.services.crowdsec.serviceConfig.LoadCredential = [ "csec-creds:csec-creds" ];
 
             system.stateVersion = "25.05";
           };
