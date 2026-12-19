@@ -20,7 +20,7 @@
       sops.secrets = {
         "vaultwarden/postgres" = { };
         "vaultwarden/smtp" = { };
-        "vaultwarden/oidc" = { };
+        "vaultwarden/oidc/secret" = { };
         "vaultwarden/push/id" = { };
         "vaultwarden/push/key" = { };
       };
@@ -33,7 +33,7 @@
         ''
           DATABASE_URL='postgres://vaultwarden:${pgPassword}@${pgHost}/vaultwarden'
           SMTP_PASSWORD='${config.sops.placeholder."vaultwarden/smtp"}'
-          SSO_CLIENT_SECRET=${config.sops.placeholder."vaultwarden/oidc"}
+          SSO_CLIENT_SECRET=${config.sops.placeholder."vaultwarden/oidc/secret"}
           PUSH_INSTALLATION_ID=${config.sops.placeholder."vaultwarden/push/id"}
           PUSH_INSTALLATION_KEY=${config.sops.placeholder."vaultwarden/push/key"}
         '';

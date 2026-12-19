@@ -28,7 +28,7 @@
         };
 
         credentials = {
-          oidc.name = "qui/oidc";
+          oidc.name = "qui/oidc/secret";
           postgres.name = "qui/postgres";
           session.name = "qui/session";
         };

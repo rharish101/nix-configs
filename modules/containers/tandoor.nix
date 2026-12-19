@@ -14,12 +14,11 @@
   config =
     let
       constants = import ../constants.nix lib;
-      secretConfig.restartUnits = [ "container@tandoor.service" ];
     in
     lib.mkIf config.modules.tandoor.enable {
-      sops.secrets."tandoor/oidc" = secretConfig;
-      sops.secrets."tandoor/postgres" = secretConfig;
-      sops.secrets."tandoor/secret-key" = secretConfig;
+      sops.secrets."tandoor/oidc/secret" = { };
+      sops.secrets."tandoor/postgres" = { };
+      sops.secrets."tandoor/secret-key" = { };
 
       # Tandoor doesn't support loading secrets from a file natively (only through a helper
       # script, which NixOS doesn't use...). Thus, use sops-nix templates to hide the OIDC
@@ -32,7 +31,7 @@
                 provider_id = "authelia";
                 name = "Authelia";
                 client_id = "ze1RwDxg_zLBH40.D9eP3RPbXl.fa~c2Q99q8vbwIQVZqFcn37GtzP3Wbk-HhsBO";
-                secret = config.sops.placeholder."tandoor/oidc";
+                secret = config.sops.placeholder."tandoor/oidc/secret";
                 settings.server_url =
                   with constants.domain;
                   "https://${subdomains.authelia}.${domain}/.well-known/openid-configuration";

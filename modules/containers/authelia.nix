@@ -16,6 +16,15 @@
   config =
     let
       constants = import ../constants.nix lib;
+      # Maps client human-names (not IDs) to sops-nix paths to their OIDC client secret hashes.
+      clientSecrets = {
+        bookorbit = "bookorbit/oidc/hash";
+        immich = "immich/oidc/hash";
+        jellyfin = "jellyfin/oidc/hash";
+        qui = "qui/oidc/hash";
+        tandoor = "tandoor/oidc/hash";
+        vaultwarden = "vaultwarden/oidc/hash";
+      };
     in
     lib.mkIf config.modules.authelia.enable {
       sops.secrets."authelia/crowdsec" = { };
@@ -50,11 +59,19 @@
           sess.name = "authelia/session";
           smtp.name = "authelia/smtp";
           storage-enc.name = "authelia/storage";
-        };
+        }
+        // lib.mapAttrs' (
+          name: secret:
+          lib.nameValuePair "client-${name}" {
+            name = secret;
+          }
+        ) clientSecrets;
 
         config =
           let
             globalConfig = config;
+            getClientSecret =
+              secret: ''{{ mustEnv "CREDENTIALS_DIRECTORY" | printf "%s/client-${secret}" | secret }}'';
           in
           { config, ... }:
           {
@@ -140,7 +157,7 @@
                     {
                       client_id = "JuhCQHaHI65vm~.Oyw7F~X9nFiJpC1UsyxMzthVhDHwzjfcJhofhxV43Ezcs31Er";
                       client_name = "Immich";
-                      client_secret = "$argon2id$v=19$m=65536,t=3,p=4$maOgKyDDdyv1utJCv/H8Mw$vwTXViyFJV9kZ39S+itE0oDUwd52o2rJyR2LJZxeBBY";
+                      client_secret = getClientSecret "immich";
                       redirect_uris = [
                         "https://${subdomains.immich}.${domain}/auth/login"
                         "https://${subdomains.immich}.${domain}/user-settings"
@@ -157,7 +174,7 @@
                     {
                       client_id = "7Fmtx-TlskeuagWedosmtKublan0JgxbMRe5V.SZyWR-GeNcOc1ngXoXpZ8U5SeI";
                       client_name = "Jellyfin";
-                      client_secret = "$argon2id$v=19$m=65536,t=3,p=4$0Qjq9Wg3m2enuKIg0YbCEA$rFIkEwXmvTILLXJf7tLVdp39uc3s5oybXyAiMYIzwy4";
+                      client_secret = getClientSecret "jellyfin";
                       redirect_uris = [
                         "https://${subdomains.jellyfin}.${domain}/sso/OID/redirect/authelia"
                         "org.jellyfin.mobile://login-callback"
@@ -173,7 +190,7 @@
                     {
                       client_id = "ze1RwDxg_zLBH40.D9eP3RPbXl.fa~c2Q99q8vbwIQVZqFcn37GtzP3Wbk-HhsBO";
                       client_name = "Tandoor Recipes";
-                      client_secret = "$argon2id$v=19$m=65536,t=3,p=4$m7wMtw41ltC8m6aEZvEZJA$YRiKEv77U+zqSxXh5e1QZ724g/6spkY/amd8ZHuKlgA";
+                      client_secret = getClientSecret "tandoor";
                       redirect_uris = [
                         "https://${subdomains.tandoor}.${domain}/accounts/oidc/authelia/login/callback/"
                       ];
@@ -270,7 +287,7 @@
                     {
                       client_id = "j-rWSHQpg-BvMn8f2y3NB367j2POzf9BBtwZCUVLgRKRmNHHqagmgVba11L2hyAPQwpcomzG";
                       client_name = "Vaultwarden";
-                      client_secret = "$argon2id$v=19$m=65536,t=3,p=4$Xi4vKG5lkrTmedP/3X7y4Q$qMO79l2oZA2NDox3oeA4KIsCPTAonLbOVTsg8dANie0";
+                      client_secret = getClientSecret "vaultwarden";
                       redirect_uris = [ "https://${subdomains.vaultwarden}.${domain}/identity/connect/oidc-signin" ];
                       scopes = [
                         "openid"
@@ -289,7 +306,7 @@
                     {
                       client_id = "VPSq_HeaAKSxNyC87AojNrNP11G4z-4uC-P_Tf4iTYL.cHfQSQ6-LRwg4mTAWodyZeRzwAaJ";
                       client_name = "qui";
-                      client_secret = "$argon2id$v=19$m=65536,t=3,p=4$cgFEkkk3z6obT5ZrbRw9Jg$RsMZHq0iH04UfZqSl0AgKcKtBAHPOfvNi8o5TdwWxKw";
+                      client_secret = getClientSecret "qui";
                       redirect_uris = [ "https://${subdomains.qui}.${domain}/api/auth/oidc/callback" ];
                       scopes = [
                         "openid"
@@ -303,7 +320,7 @@
                     {
                       client_id = "AVPqAoRkZefEH0~Z_-5lR~Tbrcn7MymBdh0JK1H81K5XIToM28y3t8qCopT0p4tA2lUImqfK";
                       client_name = "BookOrbit";
-                      client_secret = "$argon2id$v=19$m=65536,t=3,p=4$ai2JVCMXxYM2pI9dwqhk/Q$BlvoDD00jH1CNomIiQZ0kE4UV0ZP1377O+To5Q8SKkA";
+                      client_secret = getClientSecret "bookorbit";
                       redirect_uris = [
                         "https://${subdomains.bookorbit}.${domain}/oauth2-callback"
                         "bookorbit://oauth2-callback"
@@ -333,7 +350,8 @@
                 "ldap-pass:ldap-pass"
                 "pg-pass:pg-pass"
                 "smtp:smtp"
-              ];
+              ]
+              ++ map (name: "client-${name}:client-${name}") (builtins.attrNames clientSecrets);
             };
 
             services.crowdsec = lib.mkIf globalConfig.modules.crowdsec-lapi.enable {

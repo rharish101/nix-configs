@@ -48,7 +48,7 @@
             name = "immich/env";
             sopsType = "template";
           };
-          oidc.name = "immich/oidc";
+          oidc.name = "immich/oidc/secret";
         };
 
         config =
