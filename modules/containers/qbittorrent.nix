@@ -17,9 +17,21 @@
       constants = import ../constants.nix lib;
     in
     lib.mkIf config.modules.qbittorrent.enable {
+      sops.secrets."qui/qbit/hash" = { };
+      sops.templates."qbittorrent/conf".content = ''
+        [Preferences]
+        WebUI\Password_PBKDF2=${config.sops.placeholder."qui/qbit/hash"}
+        WebUI\Username=qui
+      '';
+
       modules.containers.qbittorrent = {
         username = "qbittorrent";
         allowedPorts.Tcp = [ constants.ports.qbittorrent ];
+
+        credentials.conf = {
+          name = "qbittorrent/conf";
+          sopsType = "template";
+        };
 
         dirMounts.profile = {
           hostPath = config.modules.qbittorrent.dataDir;
@@ -40,12 +52,9 @@
               enable = true;
               extraArgs = [ "--confirm-legal-notice" ];
               webuiPort = constants.ports.qbittorrent;
-              serverConfig.Preferences.WebUI = {
-                Username = "qui";
-                # See https://codeberg.org/feathecutie/qbittorrent_password to generate this.
-                Password_PBKDF2 = "@ByteArray(Nkvd5UY/aLnEiRKAnpPRAw==:N8UO4aTwZ9IGj1lA0+PO4c1FMNXt92X47v64gfxtYdAEIf68sEan+V1aM0h0jcKCF1vpe/f0N/bsA4S2xKzWmg==)";
-              };
+              configFile = "/run/credentials/qbittorrent.service/conf";
             };
+            systemd.services.qbittorrent.serviceConfig.LoadCredential = [ "conf:conf" ];
 
             system.stateVersion = "26.05";
           };
